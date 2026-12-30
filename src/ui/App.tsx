@@ -238,6 +238,11 @@ export function App() {
           N<span>NEWCARDS</span>
         </a>
         <p className="tagline">Objects with histories.</p>
+        {import.meta.env.BASE_URL === "/newcards/" && (
+          <a className="arcade-return" href="../">
+            ← Impossible Arcade
+          </a>
+        )}
         <nav>
           {screens.map((s) => (
             <button
@@ -258,7 +263,7 @@ export function App() {
           ))}
         </nav>
         <div className="local-badge">
-          <i /> LOCAL TEST ECONOMY<small>No accounts. No real money.</small>
+          <i /> LOCAL TEST ECONOMY<small>Saves stay in this browser. No accounts or real money.</small>
         </div>
       </aside>
       <main>
