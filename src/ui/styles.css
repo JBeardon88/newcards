@@ -1807,11 +1807,10 @@ nav button.active {
   }
 }
 
-/* Phase navigation: a compact, readable strip rather than a new battlefield panel. */
-.match-screen { grid-template-rows: 92px minmax(0,1fr) minmax(0,1fr) clamp(145px,24vh,200px); }
-.match-top { flex-wrap: wrap; align-content: center; gap: 4px 12px; }
-.match-top .board-hint { width: 100%; }
-.phase-controls { flex: 1 1 360px; min-width: 0; display: grid; gap: 4px; }
+/* Phase navigation lives directly below the player's hand, in the final grid row. */
+.match-screen { grid-template-rows: 38px minmax(0,1fr) minmax(0,1fr) clamp(145px,24vh,200px) auto; }
+.match-sidebar { grid-row: 2/6; }
+.phase-controls { grid-column: 1; grid-row: 5; min-width: 0; display: grid; gap: 4px; align-content: center; padding: 5px 7px; background: #30251e; border: 1px solid #8b745b; border-radius: 4px; }
 .phase-line, .phase-actions { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .phase-line .phase-stop { flex: 1; min-width: 45px; font-size: 10px; padding: 5px; border: 1px solid #8b745b; background: #33271f; color: #ddc9ab; box-shadow: none; }
 .phase-line .phase-stop.current { border-color: #f8cf8a; color: #fff0cc; background: #744833; box-shadow: 0 0 7px #f4bf6244; }
@@ -1834,7 +1833,7 @@ nav button.active {
 .lore-set.funguys { border-left-color: #b89dcd; }
 .lore-set.technocracy { border-left-color: #e2b16e; }
 .lore-set li { margin: 7px 0; }
-@media(max-width: 700px) { .match-screen { grid-template-rows: auto; } .match-top .phase-controls { margin: 8px 0; } .phase-stop { min-height: 30px; } }
+@media(max-width: 700px) { .match-screen { grid-template-rows: auto; } .match-sidebar { grid-row: auto; } .phase-controls { grid-row: auto; grid-column: 1; } .phase-stop { min-height: 30px; } .phase-actions button { min-height: 36px; } }
 @media(prefers-reduced-motion: reduce) { .pack-open-signal span, .pack-reveal .card-grid { animation: none; } }
 /* A brief two-piece foil opening marks the successful mint, then disappears. */
 .pack-open-signal { position: relative; overflow: hidden; }

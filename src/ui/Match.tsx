@@ -248,25 +248,6 @@ export function Match({
             {mine ? "Your decision" : "Opponent action"} · Seed {s.seed}
           </small>
         </div>
-        <div className="phase-controls" aria-label="Turn progression">
-          <div className="phase-line">
-            {phases.map(({id,label}) => <button key={id} type="button"
-              className={`phase-stop ${s.phase === id ? "current" : ""} ${stops.includes(id) ? "stopped" : ""}`}
-              aria-current={s.phase === id ? "step" : undefined}
-              aria-pressed={stops.includes(id)}
-              title={`Toggle manual stop at ${label}`}
-              onClick={() => setStops(old => old.includes(id) ? old.filter(x => x !== id) : [...old,id])}>{label}{stops.includes(id) ? " •" : ""}</button>)}
-          </div>
-          <div className="phase-actions">
-            <button className="secondary" aria-pressed={automatic} onClick={() => setAutomatic(!automatic)}>{automatic ? "Auto empty phases" : "Manual phases"}</button>
-            {mine && !s.pending.length && s.phase !== "BLOCK" && <button className="secondary legal-action"
-              disabled={s.phase === "END" && zone(s,"human","hand").length > RULES.maxHand}
-              onClick={() => submit({actor:"human",type:"PASS_PHASE"})}>
-              {s.phase === "END" ? "End turn" : s.phase === "ATTACK" ? "Skip attack" : "Continue phase →"}
-            </button>}
-            <small role="status">{willAdvance ? "No legal action · advancing" : stops.includes(s.phase) ? "Manual stop" : "Click a phase to set a stop"}</small>
-          </div>
-        </div>
         <span className="board-hint">
           {dragging
             ? isDeployedArtifact(draggedCard!)
@@ -679,6 +660,25 @@ export function Match({
           )}
         </div>
       </section>
+      <div className="phase-controls" aria-label="Turn progression">
+        <div className="phase-line">
+          {phases.map(({id,label}) => <button key={id} type="button"
+            className={`phase-stop ${s.phase === id ? "current" : ""} ${stops.includes(id) ? "stopped" : ""}`}
+            aria-current={s.phase === id ? "step" : undefined}
+            aria-pressed={stops.includes(id)}
+            title={`Toggle manual stop at ${label}`}
+            onClick={() => setStops(old => old.includes(id) ? old.filter(x => x !== id) : [...old,id])}>{label}{stops.includes(id) ? " •" : ""}</button>)}
+        </div>
+        <div className="phase-actions">
+          <button className="secondary" aria-pressed={automatic} onClick={() => setAutomatic(!automatic)}>{automatic ? "Auto empty phases" : "Manual phases"}</button>
+          {mine && !s.pending.length && s.phase !== "BLOCK" && <button className="secondary legal-action"
+            disabled={s.phase === "END" && zone(s,"human","hand").length > RULES.maxHand}
+            onClick={() => submit({actor:"human",type:"PASS_PHASE"})}>
+            {s.phase === "END" ? "End turn" : s.phase === "ATTACK" ? "Skip attack" : "Continue phase →"}
+          </button>}
+          <small role="status">{willAdvance ? "No legal action · advancing" : stops.includes(s.phase) ? "Manual stop" : "Click a phase to set a stop"}</small>
+        </div>
+      </div>
       <dialog
         ref={dialog}
         className="play-dialog"
