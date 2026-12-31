@@ -1792,3 +1792,17 @@ nav button.active {
   .match-hand { grid-row: auto; grid-column: 1; height: 168px; }
   .match-sidebar { grid-row: auto; grid-column: 1; overflow: visible; }
 }
+
+/* The local-only reset remains available on every screen, including mobile. */
+.local-reset {
+  margin-top: 12px;
+  align-self: stretch;
+  font-size: 11px;
+  padding: 9px 10px;
+}
+@media (max-width: 700px) {
+  .local-reset {
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+}

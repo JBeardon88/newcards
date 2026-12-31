@@ -192,6 +192,11 @@ describe("minting and wallet integrity", () => {
     expect(adapter.load()).toEqual(p);
     expect(deserialize(JSON.stringify(p))).toEqual(p);
     expect(() => deserialize('{"version":2}')).toThrow("Unsupported");
+    // The Arcade uses a shared origin. Reset must leave unrelated saves intact.
+    map.set("other-app.save", "keep");
+    adapter.clear();
+    expect(adapter.load()).toBeUndefined();
+    expect(map.get("other-app.save")).toBe("keep");
   });
 });
 describe("decks", () => {

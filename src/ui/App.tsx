@@ -114,9 +114,30 @@ export function App() {
     if (accepted && finished) setScreen("Settlement");
     return accepted;
   };
+  const resetLocalProfile = () => {
+    if (
+      !confirm(
+        "Reset Newcards? This permanently deletes your local cards, ownership histories, decks, packs, and matches. You'll start again with fresh starter packs. Other Arcade saves are unaffected.",
+      )
+    )
+      return;
+    try {
+      // Delete only Newcards' single owned save key. Reload clears all transient
+      // React state and takes the same initialization path as a first visit.
+      persistence.clear();
+      location.reload();
+    } catch (e) {
+      setError(String(e));
+    }
+  };
   useEffect(() => {
     const listener = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY) {
+        // A reset in another tab must not leave a stale collection on screen.
+        if (e.newValue === null) {
+          location.reload();
+          return;
+        }
         try {
           const p = persistence.load();
           if (p) setProfile(p);
@@ -137,14 +158,7 @@ export function App() {
           Your existing save has not been overwritten. Copy it before resetting.
         </p>
         <textarea readOnly value={localStorage.getItem(STORAGE_KEY) ?? ""} />
-        <button
-          onClick={() => {
-            if (confirm("Delete this unreadable local profile?")) {
-              persistence.clear();
-              location.reload();
-            }
-          }}
-        >
+        <button className="danger" onClick={resetLocalProfile}>
           Reset local profile
         </button>
       </main>
@@ -262,6 +276,9 @@ export function App() {
             </button>
           ))}
         </nav>
+        <button className="danger local-reset" onClick={resetLocalProfile}>
+          Reset local game
+        </button>
         <div className="local-badge">
           <i /> LOCAL TEST ECONOMY<small>Saves stay in this browser. No accounts or real money.</small>
         </div>
@@ -977,28 +994,7 @@ export function App() {
             >
               Clear saved decks
             </button>
-            <button
-              className="danger"
-              onClick={() => {
-                if (
-                  confirm(
-                    "Delete all local ownership, provenance, decks and matches? This cannot be undone.",
-                  )
-                ) {
-                  try {
-                    const fresh = createProfile();
-                    commit(fresh);
-                    setDraft([]);
-                    setDetail(undefined);
-                    setRevealed([]);
-                    setScreen("Packs");
-                    setError("");
-                  } catch (e) {
-                    setError(String(e));
-                  }
-                }
-              }}
-            >
+            <button className="danger" onClick={resetLocalProfile}>
               Reset entire local profile
             </button>
             <details>

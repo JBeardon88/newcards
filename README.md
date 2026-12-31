@@ -71,7 +71,7 @@ These check viewport fit, manual approval, paced playback, pause, navigation, re
 
 ## Persistence and experimentation
 
-State is stored under `newcards.profile` in this browser's localStorage, including the active match, unopened/opened packs, both wallets, instances, decks and full completed match records. Reload resumes pending play or settlement. Commit uses one persistence write; failed storage writes do not update the UI's accepted profile. Use one active gameplay tab: this local prototype is not a concurrent database. Origin, browser, and private-mode storage are separate; clearing browser data deletes the collection.
+State is stored under `newcards.profile` in this browser's localStorage, including the active match, unopened/opened packs, both wallets, instances, decks and full completed match records. Reload resumes pending play or settlement. Commit uses one persistence write; failed storage writes do not update the UI's accepted profile. Use one active gameplay tab: this local prototype is not a concurrent database. Origin, browser, and private-mode storage are separate; clearing browser data deletes the collection. Use **Reset local game** in the navigation to wipe only Newcards' profile, after confirmation, and reload with fresh starter packs. This is irreversible and affects only the current browser origin; other Arcade games are not reset.
 
 The **Dev lab** can mint packs, mint one definition, grant two of every definition, set pack/match seeds, launch matches, have the controller make a human decision for testing, reseed AI inventory, inspect state/commands/events/provenance, clear decks and reset the profile. Reseeding adds new AI copies and retains old histories; it is blocked during a match.
 
