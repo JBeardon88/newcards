@@ -15,6 +15,7 @@ export function Card({
   onDragEnd,
   dragging = false,
   dropTarget = false,
+  legal = false,
 }: {
   instance?: CardInstance;
   matchCard?: MatchCard;
@@ -27,6 +28,7 @@ export function Card({
   onDragEnd?: DragEventHandler<HTMLButtonElement>;
   dragging?: boolean;
   dropTarget?: boolean;
+  legal?: boolean;
 }) {
   const d = cards[(instance?.definitionId ?? matchCard?.definitionId)!];
   const power =
@@ -35,18 +37,19 @@ export function Card({
       : { attack: d.attack, health: d.health };
   return (
     <button
-      title={`${d.name}${matchCard?.tapped ? " · Tapped" : ""}${matchCard?.attachedTo && game ? ` · Attached to ${cards[game.cards[matchCard.attachedTo].definitionId].name}` : ""} · ${d.cost} energy · ${d.rulesText}`}
+      title={`${legal ? "Legal action · " : ""}${d.name}${matchCard?.tapped ? " · Tapped" : ""}${matchCard?.attachedTo && game ? ` · Attached to ${cards[game.cards[matchCard.attachedTo].definitionId].name}` : ""} · ${d.cost} energy · ${d.rulesText}`}
       disabled={disabled}
       onClick={onClick}
       draggable={!!onDragStart}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
+      data-legal-action={legal || undefined}
       data-card-id={matchCard?.id}
       data-instance-id={instance?.instanceId}
       data-drop-target={
         matchCard?.zone === "battlefield" ? matchCard.id : undefined
       }
-      className={`card ${d.art} ${selected ? "selected" : ""} ${matchCard?.tapped ? "tapped" : ""} ${dragging ? "dragging" : ""} ${dropTarget ? "drop-target" : ""}`}
+      className={`card ${d.art} ${selected ? "selected" : ""} ${matchCard?.tapped ? "tapped" : ""} ${dragging ? "dragging" : ""} ${dropTarget ? "drop-target" : ""} ${legal ? "legal-action" : ""}`}
       aria-label={
         label ??
         `${d.name}${instance ? ` #${instance.serialNumber}` : ""}${matchCard?.tapped ? " · Tapped" : ""}${matchCard?.attachedTo && game ? ` · Attached to ${cards[game.cards[matchCard.attachedTo].definitionId].name}` : ""}`

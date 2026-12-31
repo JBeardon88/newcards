@@ -35,6 +35,7 @@ const screens = [
   "Wallet",
   "Packs",
   "Collection",
+  "Lore",
   "Deck builder",
   "Play",
   "Settlement",
@@ -415,7 +416,7 @@ export function App() {
                     key={pack.packId}
                     onClick={() => open(pack.packId)}
                   >
-                    <span>12 UNIQUE CARDS</span>
+                    <span className="pack-seal">SEALED · 12 UNIQUE CARDS</span>
                     <b>{sets[pack.setId].art.symbol}</b>
                     <h2>{SETS[pack.setId]}</h2>
                     <small>PACK #{pack.serialNumber}</small>
@@ -424,7 +425,8 @@ export function App() {
                 ))}
             </div>
             {revealed.length > 0 && (
-              <section>
+              <section key={revealed[0]} className="pack-reveal">
+                <div className="pack-open-signal" role="status"><span aria-hidden="true">✦</span> PACK OPENED · {revealed.length} new cards added to your collection</div>
                 <h2>Twelve objects. Twelve beginnings.</h2>
                 <div className="card-grid">
                   {revealed.map((id) => (
@@ -460,6 +462,25 @@ export function App() {
                 ))}
             </details>
           </>
+        )}
+        {screen === "Lore" && (
+          <section className="lore-page">
+            <Title eyebrow="THE SET ARCHIVE" title="Two ways to make history." />
+            <p>Current set identities and gameplay notes drawn from the existing cards. More lore is to come; these are design observations, not new canon.</p>
+            {Object.values(sets).map(set => {
+              const content = definitions.filter(d => d.setId === set.setId);
+              const types = ["CREATURE", "ARTIFACT", "AUGMENTATION", "SPELL"] as const;
+              return <article key={set.setId} className={`lore-set ${set.art.theme}`}>
+                <span className="eyebrow">{set.art.title} · SET V{set.version}</span>
+                <h2>{set.art.symbol} {set.name}</h2>
+                <p>{content.length} collectible designs · {types.map(type => `${content.filter(d => d.cardType === type).length} ${type.toLowerCase()}s`).join(" · ")}</p>
+                {set.setId === "funguys" ? <p>Play for growing creature networks and sustained board presence: Mycelium Guardian and Networked Resilience reward network creatures; Fungal Growth scales a creature at upkeep; Regrowth recovers a creature from the temporary graveyard.</p> :
+                  set.setId === "technocracy" ? <p>Play for equipment and energy infrastructure: Tactical Drone discounts artifacts; Power Grid and Battery Array supply energy; Plasma Rifle boosts attacks, while EMP Pulse and Code Erasure disrupt enemy permanent cards.</p> :
+                  <p>Strategy notes are still to come.</p>}
+                <details><summary>Explore set card designs</summary><ul>{content.map(d => <li key={d.definitionId}><b>{d.name}</b> · {d.cardType.toLowerCase()} · {d.cost} energy{d.rulesText ? ` — ${d.rulesText}` : ""}</li>)}</ul></details>
+              </article>;
+            })}
+          </section>
         )}
         {screen === "Collection" && (
           <>
@@ -685,6 +706,7 @@ export function App() {
                 profile={p}
                 send={send}
                 inspect={inspect}
+                inspecting={!!detail}
               />
             )
           ) : (

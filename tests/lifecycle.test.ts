@@ -664,3 +664,64 @@ describe("complete command-driven games", () => {
     },
   );
 });
+
+import { emptyPhaseCommand, legalHumanCards } from "../src/ui/phaseControls";
+import { RULES } from "../src/data/config";
+describe("safe human phase convenience", () => {
+  it("advances empty upkeep and main phases but never opponent priority", () => {
+    const { s } = fixture();
+    s.active = "human";
+    s.pending = [];
+    s.phase = "UPKEEP";
+    expect(emptyPhaseCommand(s)?.type).toBe("PASS_PHASE");
+    s.phase = "MAIN";
+    s.players.human.energy = 0;
+    for (const c of zone(s, "human", "hand")) c.zone = "deck";
+    expect(emptyPhaseCommand(s)?.type).toBe("PASS_PHASE");
+    s.active = "ai";
+    expect(emptyPhaseCommand(s)).toBeUndefined();
+  });
+  it("preserves optional playable cards and equips", () => {
+    const { p, s } = fixture();
+    s.active = "human"; s.pending = [];
+    for (const c of zone(s, "human", "hand")) c.zone = "deck";
+    const creature = definitions.find(d => d.cardType === "CREATURE")!;
+    const card = add(p, s, creature.name);
+    expect(legalHumanCards(s).has(card)).toBe(true);
+    expect(emptyPhaseCommand(s)).toBeUndefined();
+    s.cards[card].zone = "battlefield";
+    const artifact = definitions.find(d => d.cardType === "ARTIFACT")!;
+    const equipped = add(p, s, artifact.name, "human", "battlefield");
+    expect(legalHumanCards(s).has(equipped)).toBe(true);
+    expect(emptyPhaseCommand(s)).toBeUndefined();
+    s.cards[equipped].attachedTo = card;
+    expect(emptyPhaseCommand(s)?.type).toBe("PASS_PHASE");
+  });
+  it("preserves optional attacks, available blockers, and mandatory discards", () => {
+    const { p, s } = fixture(); s.pending = [];
+    s.active = "human"; s.phase = "ATTACK";
+    const creature = definitions.find(d => d.cardType === "CREATURE")!;
+    const own = add(p,s,creature.name,"human","battlefield");
+    expect(legalHumanCards(s).has(own)).toBe(true);
+    expect(emptyPhaseCommand(s)).toBeUndefined();
+    s.cards[own].tapped = true;
+    expect(emptyPhaseCommand(s)?.type).toBe("PASS_PHASE");
+    s.active = "ai"; s.phase = "BLOCK";
+    s.attackers = [add(p,s,creature.name,"ai","battlefield")];
+    expect(emptyPhaseCommand(s)).toEqual({actor:"human",type:"DECLARE_BLOCKERS",assignments:{}});
+    s.cards[own].tapped = false;
+    expect(legalHumanCards(s).has(own)).toBe(true);
+    expect(emptyPhaseCommand(s)).toBeUndefined();
+    s.phase = "END"; s.active = "human";
+    while (zone(s,"human","hand").length <= RULES.maxHand) add(p,s,creature.name);
+    expect(emptyPhaseCommand(s)).toBeUndefined();
+    expect(legalHumanCards(s).size).toBeGreaterThan(RULES.maxHand);
+  });
+  it("never advances pending effects", () => {
+    const {p,s} = fixture();
+    s.active = "human";
+    const source = add(p,s,definitions.find(d=>d.cardType==="CREATURE")!.name);
+    s.pending = [{ sourceId: source, owner: "human", effect: {type:"damage",target:"any_creature_or_player",value:1} }];
+    expect(emptyPhaseCommand(s)).toBeUndefined();
+  });
+});

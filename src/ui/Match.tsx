@@ -12,6 +12,7 @@ import type {
   Profile,
   MatchCard,
   Owner,
+  Phase,
 } from "../engine/model";
 import {
   actor,
@@ -26,6 +27,7 @@ import {
   cost,
 } from "../engine/rules";
 import { Card } from "./Card";
+import { emptyPhaseCommand, legalHumanCards, phases } from "./phaseControls";
 import { AiTurn } from "./AiTurn";
 const CARD_DRAG_TYPE = "application/x-newcards-card";
 type PlayPrompt =
@@ -35,12 +37,16 @@ export function Match({
   profile,
   send,
   inspect,
+  inspecting = false,
 }: {
   profile: Profile;
   send: (c: GameCommand, onFailure?: (message: string) => void) => boolean;
   inspect: (id: string) => void;
+  inspecting?: boolean;
 }) {
   const s = profile.activeMatch!;
+  const [automatic, setAutomatic] = useState(true);
+  const [stops, setStops] = useState<Phase[]>([]);
   const [selected, setSelected] = useState<string>();
   const [attackers, setAttackers] = useState<string[]>([]);
   const [blocks, setBlocks] = useState<Record<string, string>>({});
@@ -86,7 +92,12 @@ export function Match({
     s.cards[id]
       ? `${definition(s.cards[id]).name} #${profile.instances[id]?.serialNumber ?? "token"}`
       : profile.wallets[id as "human" | "ai"].name;
+  const legal = legalHumanCards(s);
+  const phaseKey = `${s.matchId}:${s.commands.length}`;
+  const submitted = useRef("");
   const submit = (c: GameCommand) => {
+    if (submitted.current === phaseKey) return false;
+    submitted.current = phaseKey;
     const accepted = send(c, (message) =>
       setPrompt({ kind: "error", message }),
     );
@@ -96,8 +107,21 @@ export function Match({
       setEquip(undefined);
       setPrompt(undefined);
     }
+    if (!accepted) submitted.current = "";
     return accepted;
   };
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  const empty = emptyPhaseCommand(s);
+  const paused = !!(prompt || dragging || graveyard || inspecting || selected || equip);
+  const willAdvance = automatic && !!empty && !stops.includes(s.phase) && !paused;
+  useEffect(() => {
+    if (!willAdvance) return;
+    const timer = setTimeout(() => {
+      if (submitted.current !== phaseKey && empty) submitRef.current(empty);
+    }, 650);
+    return () => clearTimeout(timer);
+  }, [willAdvance, phaseKey]);
   const endDrag = () => {
     dragCard.current = undefined;
     setDragging(undefined);
@@ -189,6 +213,7 @@ export function Match({
       game={s}
       onClick={onClick}
       selected={chosen}
+      legal={legal.has(c.id)}
       dragging={dragging === c.id}
       dropTarget={!!dragging && main && dragTargets.includes(c.id)}
       onDragStart={
@@ -223,6 +248,25 @@ export function Match({
             {mine ? "Your decision" : "Opponent action"} · Seed {s.seed}
           </small>
         </div>
+        <div className="phase-controls" aria-label="Turn progression">
+          <div className="phase-line">
+            {phases.map(({id,label}) => <button key={id} type="button"
+              className={`phase-stop ${s.phase === id ? "current" : ""} ${stops.includes(id) ? "stopped" : ""}`}
+              aria-current={s.phase === id ? "step" : undefined}
+              aria-pressed={stops.includes(id)}
+              title={`Toggle manual stop at ${label}`}
+              onClick={() => setStops(old => old.includes(id) ? old.filter(x => x !== id) : [...old,id])}>{label}{stops.includes(id) ? " •" : ""}</button>)}
+          </div>
+          <div className="phase-actions">
+            <button className="secondary" aria-pressed={automatic} onClick={() => setAutomatic(!automatic)}>{automatic ? "Auto empty phases" : "Manual phases"}</button>
+            {mine && !s.pending.length && s.phase !== "BLOCK" && <button className="secondary legal-action"
+              disabled={s.phase === "END" && zone(s,"human","hand").length > RULES.maxHand}
+              onClick={() => submit({actor:"human",type:"PASS_PHASE"})}>
+              {s.phase === "END" ? "End turn" : s.phase === "ATTACK" ? "Skip attack" : "Continue phase →"}
+            </button>}
+            <small role="status">{willAdvance ? "No legal action · advancing" : stops.includes(s.phase) ? "Manual stop" : "Click a phase to set a stop"}</small>
+          </div>
+        </div>
         <span className="board-hint">
           {dragging
             ? isDeployedArtifact(draggedCard!)
@@ -245,7 +289,7 @@ export function Match({
               className={
                 dragging && main && dragTargets.includes(o)
                   ? "drop-target"
-                  : undefined
+                  : legal.has(o) ? "legal-action" : undefined
               }
               title={`Drop here to target ${profile.wallets[o].name}`}
             >
@@ -370,6 +414,7 @@ export function Match({
                 {effectTargets(s, s.pending[0]).map((id) => (
                   <button
                     key={id}
+                    className="legal-action"
                     onClick={() =>
                       submit({
                         actor: "human",
@@ -392,7 +437,7 @@ export function Match({
                     Click your untapped, ready creatures above. Selected cards
                     have a gold border.
                   </p>
-                  <button
+                  <button className="legal-action"
                     onClick={() => {
                       submit({
                         actor: "human",
@@ -406,7 +451,7 @@ export function Match({
                   >
                     Attack with {attackers.length} selected
                   </button>
-                  <button
+                  <button className="legal-action"
                     onClick={() => {
                       submit({
                         actor: "human",
@@ -430,7 +475,7 @@ export function Match({
                   {s.attackers.map((id) => (
                     <label className="block-assignment" key={id}>
                       {name(id)}
-                      <select
+                      <select className="legal-action"
                         value={blocks[id] ?? ""}
                         onChange={(e) =>
                           setBlocks((b) => {
@@ -456,7 +501,7 @@ export function Match({
                       </select>
                     </label>
                   ))}
-                  <button
+                  <button className="legal-action"
                     onClick={() => {
                       submit({
                         actor: "human",
@@ -506,8 +551,9 @@ export function Match({
                     <p>No legal targets available.</p>
                   )}
                   <button
+                    className="legal-action"
                     disabled={
-                      s.players.human.energy < cost(s, choice) ||
+                      !legal.has(choice.id) || s.players.human.energy < cost(s, choice) ||
                       (requiresPlayTarget(choice) && !target)
                     }
                     onClick={() =>
@@ -549,8 +595,9 @@ export function Match({
                     ))}
                   </select>
                   <button
+                    className="legal-action"
                     disabled={
-                      !target || s.players.human.energy < RULES.equipCost
+                      !legal.has(equip) || target === s.cards[equip]?.attachedTo || !target || s.players.human.energy < RULES.equipCost
                     }
                     onClick={() =>
                       submit({
@@ -574,21 +621,7 @@ export function Match({
                     settlement.
                   </p>
                 )}
-              {mine && s.phase !== "BLOCK" && (
-                <button
-                  className="secondary"
-                  disabled={
-                    s.phase === "END" && zone(s, "human", "hand").length > 7
-                  }
-                  onClick={() => submit({ actor: "human", type: "PASS_PHASE" })}
-                >
-                  {s.phase === "END"
-                    ? "End turn"
-                    : s.phase === "ATTACK"
-                      ? "Skip attack"
-                      : "Continue phase →"}
-                </button>
-              )}
+
             </>
           )}
         </div>

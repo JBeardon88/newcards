@@ -1806,3 +1806,40 @@ nav button.active {
     margin-top: 8px;
   }
 }
+
+/* Phase navigation: a compact, readable strip rather than a new battlefield panel. */
+.match-screen { grid-template-rows: 92px minmax(0,1fr) minmax(0,1fr) clamp(145px,24vh,200px); }
+.match-top { flex-wrap: wrap; align-content: center; gap: 4px 12px; }
+.match-top .board-hint { width: 100%; }
+.phase-controls { flex: 1 1 360px; min-width: 0; display: grid; gap: 4px; }
+.phase-line, .phase-actions { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.phase-line .phase-stop { flex: 1; min-width: 45px; font-size: 10px; padding: 5px; border: 1px solid #8b745b; background: #33271f; color: #ddc9ab; box-shadow: none; }
+.phase-line .phase-stop.current { border-color: #f8cf8a; color: #fff0cc; background: #744833; box-shadow: 0 0 7px #f4bf6244; }
+.phase-line .phase-stop.stopped { border-bottom: 3px solid #dfad61; }
+.phase-actions button { font-size: 10px; padding: 5px 8px; }
+.phase-actions small { font-size: 10px; margin: 0; }
+.legal-action:not(:disabled) { outline: 1px solid #d7d990; outline-offset: -1px; box-shadow: 0 0 10px #d7d99055; }
+.card.legal-action:not(:disabled).selected { outline: 2px solid var(--gold); }
+.pack { position: relative; overflow: hidden; border-radius: 3px; isolation: isolate; }
+.pack::before, .pack::after { content: ""; position: absolute; width: 100%; height: 12px; left: 0; z-index: 2; pointer-events: none; border-block: 1px solid #f6ce8a77; background: repeating-linear-gradient(90deg,#e6d0a65e 0 2px,#2b1817b0 2px 4px); }
+.pack::before { top: 0; } .pack::after { bottom: 0; }
+.pack-seal { display: inline-block; background: #221b19a0; padding: 4px 5px; }
+.pack-open-signal { display: block; padding: 12px; border: 1px solid var(--gold); color: #ffdeb0; background: #3d2b22; font-size: 13px; font-weight: 700; }
+.pack-open-signal span { display: inline-block; transform-origin: center; animation: pack-unseal .45s ease-out both; }
+.pack-reveal .card-grid { animation: pack-fan-in .35s ease-out both; }
+@keyframes pack-unseal { from { transform: scale(.25); opacity: .15; } 60% { transform: scale(1.5); } to {transform: scale(1);opacity: 1;} }
+@keyframes pack-fan-in { from { transform: translateY(8px); opacity: .3;} to { transform: translateY(0); opacity: 1;} }
+.lore-page { max-width: 1000px; }
+.lore-set { margin: 18px 0; padding: 18px; background: #30251e; border: 1px solid #94704f; border-left: 4px solid var(--gold); }
+.lore-set.funguys { border-left-color: #b89dcd; }
+.lore-set.technocracy { border-left-color: #e2b16e; }
+.lore-set li { margin: 7px 0; }
+@media(max-width: 700px) { .match-screen { grid-template-rows: auto; } .match-top .phase-controls { margin: 8px 0; } .phase-stop { min-height: 30px; } }
+@media(prefers-reduced-motion: reduce) { .pack-open-signal span, .pack-reveal .card-grid { animation: none; } }
+/* A brief two-piece foil opening marks the successful mint, then disappears. */
+.pack-open-signal { position: relative; overflow: hidden; }
+.pack-open-signal::before, .pack-open-signal::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50%; background: repeating-linear-gradient(105deg,#d9bf8c 0 3px,#594135 3px 5px); opacity: 0; pointer-events: none; animation: foil-release .42s ease-out both; }
+.pack-open-signal::before { left: 0; --foil-direction: -100%; }
+.pack-open-signal::after { right: 0; --foil-direction: 100%; }
+@keyframes foil-release { from { opacity: .85; transform: translateX(0); } to { opacity: 0; transform: translateX(var(--foil-direction)); } }
+@media(prefers-reduced-motion: reduce) { .pack-open-signal::before, .pack-open-signal::after { animation: none; } }
