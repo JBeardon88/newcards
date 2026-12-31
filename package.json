@@ -17,7 +17,10 @@
     "content:validate": "node scripts/validate-content.mjs",
     "predev": "node scripts/validate-content.mjs",
     "prebuild": "node scripts/validate-content.mjs",
-    "pretest": "node scripts/validate-content.mjs"
+    "pretest": "node scripts/validate-content.mjs",
+    "multiplayer": "node scripts/multiplayer.mjs",
+    "test:multiplayer-ui": "node scripts/check-multiplayer-ui.mjs",
+    "test:multiplayer-http": "node scripts/check-multiplayer-http.mjs"
   },
   "dependencies": {
     "ajv": "^8.20.0",

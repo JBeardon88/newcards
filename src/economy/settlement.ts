@@ -50,6 +50,7 @@ export function settle(
   profile: Profile,
   lootId?: string,
   now = new Date().toISOString(),
+  options = { autoLootForAi: true },
 ): Profile {
   const s = profile.activeMatch;
   if (!s || s.status !== "FINISHED" || !s.winner)
@@ -57,7 +58,8 @@ export function settle(
   if (profile.matches.some((m) => m.matchId === s.matchId))
     throw Error("Match was already settled.");
   const preview = settlementPreview(s);
-  const chosen = s.winner === "ai" ? preview.eligible[0] : lootId;
+  const chosen =
+    s.winner === "ai" && options.autoLootForAi ? preview.eligible[0] : lootId;
   if (chosen && !preview.eligible.includes(chosen))
     throw Error("Ineligible artifact loot.");
   const p = structuredClone(profile);

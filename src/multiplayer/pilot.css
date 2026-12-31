@@ -1,0 +1,87 @@
+.pilot-shell {
+  width: min(1100px, 100%);
+  margin: auto;
+  padding: 1rem;
+  color: #f8ead4;
+  background: #242120;
+}
+.pilot-shell header,
+.pilot-panel {
+  padding: 1rem;
+  border: 1px solid #b99354;
+  margin-bottom: 1rem;
+  background: #382c30;
+}
+.pilot-panel form,
+.pilot-panel label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.6rem 0;
+}
+.pilot-panel input,
+.pilot-panel select {
+  max-width: 100%;
+  min-width: 0;
+  color: #f8ead4;
+  background: #25201d;
+  border: 1px solid #b99354;
+  padding: 0.5rem;
+}
+.pilot-shell button {
+  margin: 0.25rem;
+  white-space: normal;
+}
+.pilot-key {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 0.5rem 0;
+}
+.pilot-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0.65rem;
+}
+.pilot-card {
+  padding: 0.65rem;
+  border: 1px solid #b99354;
+  background: #29282c;
+  min-width: 0;
+}
+.pilot-card h3 {
+  margin: 0.3rem 0;
+}
+.pilot-card p {
+  font-size: 14px;
+  margin: 0.4rem 0;
+}
+.pilot-board {
+  padding: 0.65rem;
+  margin: 0.6rem 0;
+  background: #283b40;
+  border: 1px solid #937d60;
+}
+.pilot-error {
+  color: #fff;
+  background: #741c26;
+  padding: 0.75rem;
+}
+.pilot-collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.35rem;
+}
+.pilot-inspection {
+  position: fixed;
+  background: #000a;
+  inset: 0;
+  overflow: auto;
+  padding: 1rem;
+  z-index: 100;
+}
+.pilot-inspection .pilot-panel {
+  max-width: 760px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
