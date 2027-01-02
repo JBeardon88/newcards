@@ -30,12 +30,14 @@ import { aiController } from "../engine/ai";
 import { LocalPersistence, STORAGE_KEY } from "../persistence/storage";
 import { Card } from "./Card";
 import { Match } from "./Match";
+import { Wiki } from "./Wiki";
+import { wikiIdFromHash, wikiHref } from "../wiki/pages";
 const persistence = new LocalPersistence(localStorage);
 const screens = [
   "Wallet",
   "Packs",
   "Collection",
-  "Lore",
+  "Wiki",
   "Deck builder",
   "Play",
   "Settlement",
@@ -58,12 +60,20 @@ export function App() {
   const [profile, setProfile] = useState<Profile | undefined>(boot.profile);
   const [error, setError] = useState(boot.error);
   const [screen, setScreen] = useState<Screen>(
-    boot.profile?.activeMatch
+    wikiIdFromHash(location.hash) !== undefined ? "Wiki" : boot.profile?.activeMatch
       ? boot.profile.activeMatch.status === "FINISHED"
         ? "Settlement"
         : "Play"
       : "Packs",
   );
+  useEffect(() => {
+    const onHash = () => {
+      if (wikiIdFromHash(location.hash) !== undefined) setScreen("Wiki");
+      else setScreen(old => old === "Wiki" ? "Packs" : old);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const [detail, setDetail] = useState<string>();
   const [revealed, setRevealed] = useState<string[]>([]);
   const [filter, setFilter] = useState({ ...EMPTY_FILTERS, owner: "human" });
@@ -263,7 +273,11 @@ export function App() {
             <button
               className={s === screen ? "active" : ""}
               key={s}
-              onClick={() => setScreen(s)}
+              onClick={() => {
+                if (s === "Wiki") location.hash = wikiHref("home");
+                else if (wikiIdFromHash(location.hash) !== undefined) history.replaceState(null,"",location.pathname+location.search);
+                setScreen(s);
+              }}
             >
               {s}
               {s === "Packs" && (
@@ -463,25 +477,7 @@ export function App() {
             </details>
           </>
         )}
-        {screen === "Lore" && (
-          <section className="lore-page">
-            <Title eyebrow="THE SET ARCHIVE" title="Two ways to make history." />
-            <p>Current set identities and gameplay notes drawn from the existing cards. More lore is to come; these are design observations, not new canon.</p>
-            {Object.values(sets).map(set => {
-              const content = definitions.filter(d => d.setId === set.setId);
-              const types = ["CREATURE", "ARTIFACT", "AUGMENTATION", "SPELL"] as const;
-              return <article key={set.setId} className={`lore-set ${set.art.theme}`}>
-                <span className="eyebrow">{set.art.title} · SET V{set.version}</span>
-                <h2>{set.art.symbol} {set.name}</h2>
-                <p>{content.length} collectible designs · {types.map(type => `${content.filter(d => d.cardType === type).length} ${type.toLowerCase()}s`).join(" · ")}</p>
-                {set.setId === "funguys" ? <p>Play for growing creature networks and sustained board presence: Mycelium Guardian and Networked Resilience reward network creatures; Fungal Growth scales a creature at upkeep; Regrowth recovers a creature from the temporary graveyard.</p> :
-                  set.setId === "technocracy" ? <p>Play for equipment and energy infrastructure: Tactical Drone discounts artifacts; Power Grid and Battery Array supply energy; Plasma Rifle boosts attacks, while EMP Pulse and Code Erasure disrupt enemy permanent cards.</p> :
-                  <p>Strategy notes are still to come.</p>}
-                <details><summary>Explore set card designs</summary><ul>{content.map(d => <li key={d.definitionId}><b>{d.name}</b> · {d.cardType.toLowerCase()} · {d.cost} energy{d.rulesText ? ` — ${d.rulesText}` : ""}</li>)}</ul></details>
-              </article>;
-            })}
-          </section>
-        )}
+        {screen === "Wiki" && <Wiki />}
         {screen === "Collection" && (
           <>
             <Title
